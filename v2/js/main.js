@@ -547,7 +547,7 @@
   const giant = fear.querySelector('.fear__giant');
   giant.innerHTML = giant.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' ');
   const gWords = [...giant.children];
-  // marcação de caneta sob "se sentir seguro" (desenha antes da troca de passo)
+  // marcação de caneta sob "toda a segurança" (desenha antes da troca de passo)
   const tail = gWords.slice(-3);
   const mark = document.createElement('span'); mark.className = 'fear__mark';
   tail[0].before(mark); tail.forEach((w, i) => { mark.append(w); if (i < tail.length - 1) mark.append(' '); });
