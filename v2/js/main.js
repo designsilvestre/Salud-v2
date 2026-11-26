@@ -27,6 +27,7 @@
 
   // ===== Smooth scroll (Lenis lerp .1, como na ADA) =====
   const lenis = (!reduce && window.Lenis) ? new window.Lenis({ lerp: .1, smoothWheel: true, wheelMultiplier: 1 }) : null;
+  window.__lenis = lenis;
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#"]'); if (!a || a.getAttribute('href').length < 2) return;
     const t = document.querySelector(a.getAttribute('href')); if (!t) return;
@@ -529,7 +530,7 @@
     const line = innerHeight * .72;
     for (const w of dWords) { const on = w.getBoundingClientRect().top < line; if (w._on !== on) { w._on = on; w.classList.toggle('on', on); } }
     S3.dp = follow(S3.dp, enter(dPhoto, 1.6)); setVar(dPhoto, '--dp', S3.dp.toFixed(3));
-    dTeams.forEach((el, i) => { const raw = clamp(enter(el, 1) * 1.15 - Math.min(i, 1) * .15); S3.dt[i] = follow(S3.dt[i], smooth(raw)); setVar(el, '--dt', S3.dt[i].toFixed(3)); });  // a segunda abre logo depois da primeira
+    dTeams.forEach((el, i) => { const raw = clamp(enter(el, .6) * 1.1 - Math.min(i, 2) * .05); S3.dt[i] = follow(S3.dt[i], smooth(raw)); setVar(el, '--dt', S3.dt[i].toFixed(3)); });  // a segunda abre logo depois da primeira
     S3.rc = follow(S3.rc, smooth(enter(rvSec, 1.1))); setVar(rvSec, '--rc', (S3.rc * 150).toFixed(2) + '%');
     S3.ma = follow(S3.ma, smooth(enter(mapEl, .9))); setVar(mapEl, '--ma', S3.ma.toFixed(3));
   }
@@ -655,13 +656,35 @@
   });
 })();
 
-/* carrossel de fotos da clínica: setas avançam uma foto e somem nas pontas */
+/* mosaico da clínica: clique abre a galeria em tela cheia com setas, contador e arraste */
 (() => {
-  const g = document.querySelector('.dra__gallery'); if (!g) return;
-  const track = g.querySelector('.dra__team-photos'), prev = g.querySelector('.dra__nav--prev'), next = g.querySelector('.dra__nav--next');
-  const step = () => { const f = track.querySelector('.dra__team-photo'); return f ? f.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0) : track.clientWidth; };
-  const sync = () => { prev.disabled = track.scrollLeft < 4; next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 4; };
-  prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
-  next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
-  track.addEventListener('scroll', sync, { passive: true }); addEventListener('resize', sync); sync();
+  const lb = document.querySelector('.lightbox'); if (!lb) return;
+  const SHOTS = [
+    ['estrutura-consultorio-2-full', 'Sala de atendimento'],
+    ['estrutura-mesa-tv-full', 'Consultório'],
+    ['estrutura-mesa-logo-full', 'Consultório'],
+    ['estrutura-recepcao', 'Mesa de atendimento']
+  ];
+  const img = lb.querySelector('img'), cap = lb.querySelector('.lightbox__cap'), count = lb.querySelector('.lightbox__count');
+  let at = 0;
+  const show = i => {
+    at = (i + SHOTS.length) % SHOTS.length; const [f, t] = SHOTS[at];
+    lb.classList.remove('is-in'); const n = new Image();
+    n.src = `../assets/img/${f}.webp`; n.onerror = () => { n.onerror = null; n.src = `../assets/img/${f}.jpg`; };
+    (n.decode ? n.decode() : Promise.resolve()).catch(() => {}).then(() => { img.src = n.src; img.alt = t; requestAnimationFrame(() => lb.classList.add('is-in')); });
+    cap.textContent = t; count.textContent = `${at + 1} / ${SHOTS.length}`;
+    SHOTS.forEach(([g]) => { new Image().src = `../assets/img/${g}.webp`; });
+  };
+  const open = i => { show(i); lb.showModal(); document.documentElement.classList.add('is-locked'); if (window.__lenis) window.__lenis.stop(); };
+  const close = () => { lb.close(); };
+  lb.addEventListener('close', () => { document.documentElement.classList.remove('is-locked'); if (window.__lenis) window.__lenis.start(); });
+  document.querySelectorAll('[data-shot]').forEach(b => b.addEventListener('click', () => open(+b.dataset.shot)));
+  lb.querySelector('.lightbox__prev').addEventListener('click', () => show(at - 1));
+  lb.querySelector('.lightbox__next').addEventListener('click', () => show(at + 1));
+  lb.querySelector('.lightbox__close').addEventListener('click', close);
+  lb.addEventListener('click', e => { if (e.target === lb) close(); });
+  lb.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1); });
+  let x0 = null;
+  lb.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) show(at + (dx < 0 ? 1 : -1)); x0 = null; });
 })();

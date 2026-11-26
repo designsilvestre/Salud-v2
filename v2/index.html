@@ -188,14 +188,12 @@
   </div>
   <div class="wrap dra__team">
     <div class="dra__gallery">
-      <div class="dra__team-photos" tabindex="0" aria-label="Fotos da clínica">
-        <figure class="dra__team-photo"><picture><source srcset="../assets/img/estrutura-consultorio-2.webp" type="image/webp"><img src="../assets/img/estrutura-consultorio-2.jpg" alt="Consultório da Salud Odontologia" loading="lazy" width="1000" height="1000"></picture></figure>
-        <figure class="dra__team-photo"><picture><source srcset="../assets/img/estrutura-mesa-tv.webp" type="image/webp"><img src="../assets/img/estrutura-mesa-tv.jpg" alt="Sala de atendimento da Salud Odontologia" loading="lazy" width="1000" height="1000"></picture></figure>
-        <figure class="dra__team-photo"><picture><source srcset="../assets/img/estrutura-mesa-logo.webp" type="image/webp"><img src="../assets/img/estrutura-mesa-logo.jpg" alt="Consultório com o logo da Salud Odontologia" loading="lazy" width="1000" height="1000"></picture></figure>
-        <figure class="dra__team-photo"><picture><source srcset="../assets/img/estrutura-recepcao.webp" type="image/webp"><img src="../assets/img/estrutura-recepcao.jpg" alt="Mesa de atendimento da Salud Odontologia" loading="lazy" width="1000" height="1000"></picture></figure>
+      <div class="dra__mosaic">
+        <button class="dra__team-photo dra__tile dra__tile--big" type="button" data-shot="0" aria-label="Ampliar foto: Sala de atendimento com janela"><picture><source srcset="../assets/img/estrutura-consultorio-2-full.webp" type="image/webp"><img src="../assets/img/estrutura-consultorio-2-full.jpg" alt="Sala de atendimento com janela" loading="lazy" width="1000" height="1000"></picture></button>
+        <button class="dra__team-photo dra__tile" type="button" data-shot="1" aria-label="Ampliar foto: Consultório com a mesa de atendimento"><picture><source srcset="../assets/img/estrutura-mesa-tv.webp" type="image/webp"><img src="../assets/img/estrutura-mesa-tv.jpg" alt="Consultório com a mesa de atendimento" loading="lazy" width="1000" height="1000"></picture></button>
+        <button class="dra__team-photo dra__tile" type="button" data-shot="2" aria-label="Ampliar foto: Consultório com o logo da Salud"><picture><source srcset="../assets/img/estrutura-mesa-logo.webp" type="image/webp"><img src="../assets/img/estrutura-mesa-logo.jpg" alt="Consultório com o logo da Salud" loading="lazy" width="1000" height="1000"></picture></button>
       </div>
-      <button class="dra__nav dra__nav--prev" type="button" aria-label="Foto anterior"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-      <button class="dra__nav dra__nav--next" type="button" aria-label="Próxima foto"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="link dra__all" type="button" data-shot="0">Ver a clínica (4 fotos)</button>
     </div>
     <div class="dra__team-body">
       <h3 class="h3">Uma clínica pensada para o seu conforto</h3>
@@ -326,6 +324,13 @@
 <div class="sprog" aria-hidden="true"><b></b></div>
 
 <!-- PAINEL DE TRATAMENTO (lateral no desktop, bottom sheet no celular) -->
+<dialog data-lenis-prevent class="lightbox" aria-label="Fotos da clínica">
+  <figure class="lightbox__fig"><img alt=""><figcaption class="lightbox__cap"></figcaption></figure>
+  <button class="lightbox__btn lightbox__prev" type="button" aria-label="Foto anterior"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13 8H3M7 4L3 8l4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <button class="lightbox__btn lightbox__next" type="button" aria-label="Próxima foto"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <span class="lightbox__count" aria-live="polite"></span>
+  <button class="lightbox__close" type="button" aria-label="Fechar">×</button>
+</dialog>
 <dialog data-lenis-prevent class="drawer" id="modal" aria-labelledby="modal-title">
   <div class="drawer__in">
     <div class="drawer__grip" aria-hidden="true"><i></i></div>
