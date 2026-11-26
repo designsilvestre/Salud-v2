@@ -847,3 +847,24 @@ details[open]::details-content{block-size:auto}
 /* frase que corre no hero: camada própria na GPU, sem tremor no celular */
 .hero__run-text{transform:translate3d(var(--runx,100vw),0,0);backface-visibility:hidden}
 .hero__run{will-change:opacity;transform:translate3d(0,-50%,0)}
+
+/* clínica: carrossel de fotos com setas laterais (2 visíveis no desktop, 1 e um pedaço no celular) */
+.dra__gallery{grid-column:1/span 8;position:relative;min-width:0}
+.dra__gallery .dra__team-photos{display:grid;grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:calc((100% - var(--g)) / 2);gap:var(--g);overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.dra__gallery .dra__team-photos::-webkit-scrollbar{display:none}
+.dra__gallery .dra__team-photo{scroll-snap-align:start}
+.dra__nav{position:absolute;top:50%;width:3.25rem;height:3.25rem;border-radius:50%;border:0;display:grid;place-items:center;background:var(--orange);color:#fff;cursor:pointer;box-shadow:0 10px 30px -12px rgba(63,42,31,.5);transform:translateY(-50%);transition:opacity .25s,background .2s}
+.dra__nav:hover{background:var(--orange-h)}
+.dra__nav svg{width:1.1rem;height:1.1rem}
+.dra__nav--prev{left:-1.6rem}.dra__nav--prev svg{transform:rotate(180deg)}
+.dra__nav--next{right:-1.6rem}
+.dra__nav[disabled]{opacity:0;pointer-events:none}
+@media (max-width:767px){
+  .dra__gallery{grid-column:auto}
+  .dra__gallery .dra__team-photos{grid-auto-columns:82%;gap:.75rem}
+  .dra__nav{width:2.75rem;height:2.75rem}
+  .dra__nav--prev{left:.5rem}.dra__nav--next{right:.5rem}
+}
+/* convite: frase mais longa, título um pouco menor */
+.convite .h2{font-size:3.6rem;max-width:22ch;margin-inline:auto;text-wrap:balance}
+@media (max-width:767px){.convite .h2{font-size:2.2rem}}

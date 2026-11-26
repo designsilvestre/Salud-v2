@@ -522,14 +522,14 @@
   const dPhoto = document.querySelector('.dra__photo'), dTeams = [...document.querySelectorAll('.dra__team-photo')];
   const rvSec = document.querySelector('.reviews'), mapEl = document.getElementById('map');
   const enter = (el, k = .85) => { const r = el.getBoundingClientRect(); return clamp((innerHeight - r.top) / (innerHeight * k)); };
-  const S3 = { dp: 0, dt: [0, 0], rc: 0, ma: 0 };
+  const S3 = { dp: 0, dt: dTeams.map(() => 0), rc: 0, ma: 0 };
   if (reduce) dWords.forEach(w => w.classList.add('on'));
   function midFrame() {
     if (reduce) return;
     const line = innerHeight * .72;
     for (const w of dWords) { const on = w.getBoundingClientRect().top < line; if (w._on !== on) { w._on = on; w.classList.toggle('on', on); } }
     S3.dp = follow(S3.dp, enter(dPhoto, 1.6)); setVar(dPhoto, '--dp', S3.dp.toFixed(3));
-    dTeams.forEach((el, i) => { const raw = clamp(enter(el, 1) * 1.15 - i * .15); S3.dt[i] = follow(S3.dt[i], smooth(raw)); setVar(el, '--dt', S3.dt[i].toFixed(3)); });  // a segunda abre logo depois da primeira
+    dTeams.forEach((el, i) => { const raw = clamp(enter(el, 1) * 1.15 - Math.min(i, 1) * .15); S3.dt[i] = follow(S3.dt[i], smooth(raw)); setVar(el, '--dt', S3.dt[i].toFixed(3)); });  // a segunda abre logo depois da primeira
     S3.rc = follow(S3.rc, smooth(enter(rvSec, 1.1))); setVar(rvSec, '--rc', (S3.rc * 150).toFixed(2) + '%');
     S3.ma = follow(S3.ma, smooth(enter(mapEl, .9))); setVar(mapEl, '--ma', S3.ma.toFixed(3));
   }
@@ -653,4 +653,15 @@
   [document.getElementById('modal'), document.getElementById('player')].forEach(d => {
     new MutationObserver(() => { if (!lenis) return; d.open ? lenis.stop() : lenis.start(); }).observe(d, { attributes: true, attributeFilter: ['open'] });
   });
+})();
+
+/* carrossel de fotos da clínica: setas avançam uma foto e somem nas pontas */
+(() => {
+  const g = document.querySelector('.dra__gallery'); if (!g) return;
+  const track = g.querySelector('.dra__team-photos'), prev = g.querySelector('.dra__nav--prev'), next = g.querySelector('.dra__nav--next');
+  const step = () => { const f = track.querySelector('.dra__team-photo'); return f ? f.getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0) : track.clientWidth; };
+  const sync = () => { prev.disabled = track.scrollLeft < 4; next.disabled = track.scrollLeft + track.clientWidth > track.scrollWidth - 4; };
+  prev.addEventListener('click', () => track.scrollBy({ left: -step(), behavior: 'smooth' }));
+  next.addEventListener('click', () => track.scrollBy({ left: step(), behavior: 'smooth' }));
+  track.addEventListener('scroll', sync, { passive: true }); addEventListener('resize', sync); sync();
 })();
