@@ -732,7 +732,8 @@ details[open]::details-content{block-size:auto}
 
 /* hero com fundo caramelo e letras brancas (pedido da Dra., 18/11) */
 .hero{background:var(--deep)}
-.hero__stage{background:var(--losango) left -5rem bottom -6rem/26rem no-repeat}
+/* símbolo do hero numa camada própria: como fundo do palco fixo, ele era redesenhado a cada quadro do scroll no celular */
+.hero__stage::before{content:"";position:absolute;left:-5rem;bottom:-6rem;width:26rem;height:26rem;background:var(--losango) left bottom/contain no-repeat;pointer-events:none;transform:translateZ(0);will-change:transform;z-index:0}
 .hero__title,.hero__title{background:#fff;-webkit-background-clip:text;background-clip:text;color:transparent}
 @media (max-width:767px){.hero__title{background:#fff;-webkit-background-clip:text;background-clip:text}}
 .hero__place{color:#fff}
@@ -845,3 +846,4 @@ details[open]::details-content{block-size:auto}
 
 /* frase que corre no hero: camada própria na GPU, sem tremor no celular */
 .hero__run-text{transform:translate3d(var(--runx,100vw),0,0);backface-visibility:hidden}
+.hero__run{will-change:opacity;transform:translate3d(0,-50%,0)}
