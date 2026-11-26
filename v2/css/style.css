@@ -842,3 +842,6 @@ details[open]::details-content{block-size:auto}
   .voices__title{width:min(34rem,calc(min(80vh,80vw,720px) - 16rem))}
   .voices__title .h2{font-size:min(3.25rem,5.2vh);text-wrap:balance}
 }
+
+/* frase que corre no hero: camada própria na GPU, sem tremor no celular */
+.hero__run-text{transform:translate3d(var(--runx,100vw),0,0);backface-visibility:hidden}

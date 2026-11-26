@@ -116,9 +116,16 @@
   pickVideo();
   if (reduce) { video.removeAttribute('autoplay'); [video, ...sides].forEach(v => v.pause()); }
 
+  // altura de tela estável (100lvh): no iPhone o innerHeight muda quando a barra do Safari
+  // encolhe durante o scroll, e isso fazia a frase que corre no hero tremer
+  const vhProbe = document.createElement('div');
+  vhProbe.style.cssText = 'position:fixed;top:0;left:-9999px;width:1px;height:100lvh;pointer-events:none;visibility:hidden';
+  document.body.appendChild(vhProbe);
+  let VH = vhProbe.offsetHeight || innerHeight, VW = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== VW) { VW = innerWidth; VH = vhProbe.offsetHeight || innerHeight; } });
   const heroRaw = () => {
-    const span = hero.offsetHeight - 2 * innerHeight, y = scrollY - hero.offsetTop;
-    return { p: clamp(y / span), ov: clamp((y - span) / innerHeight) };
+    const span = hero.offsetHeight - 2 * VH, y = scrollY - hero.offsetTop;
+    return { p: clamp(y / span), ov: clamp((y - span) / VH) };
   };
   function heroFrame(p, ov) {
     if (reduce) p = 0;
@@ -131,7 +138,7 @@
     setVar(stage, '--h1y', (easeOut(band(p, .05, .3)) * 24).toFixed(1) + 'px');
     // linha horizontal
     const r = band(p, .32, 1);   // linear: a frase corre na velocidade do scroll
-    const w = run.scrollWidth, vw = innerWidth;
+    const w = run.scrollWidth, vw = VW;
     const x = vw - r * (w);           // de 100vw até -(w - 100vw)
     setVar(stage, '--runx', Math.min(vw, x).toFixed(1) + 'px');
     setVar(stage, '--runo', band(p, .28, .36).toFixed(3));
