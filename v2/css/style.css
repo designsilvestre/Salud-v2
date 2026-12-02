@@ -887,3 +887,43 @@ details[open]::details-content{block-size:auto}
 /* convite: frase mais longa, título um pouco menor */
 .convite .h2{font-size:3.6rem;max-width:22ch;margin-inline:auto;text-wrap:balance}
 @media (max-width:767px){.convite .h2{font-size:2.2rem}}
+
+/* ============ clínica: texto centralizado + carrossel de fotos em pé ============ */
+.dra__team{display:block;margin-top:7rem}
+.dra__team-body{max-width:44rem;margin-inline:auto;text-align:center}
+.dra__team-body p{margin-inline:auto}
+.dra__team-body .awards{grid-template-columns:repeat(2,minmax(0,1fr));max-width:40rem;margin-inline:auto;text-align:left}
+.clinic{margin-top:3.5rem;position:relative}
+.clinic__track{display:grid;grid-auto-flow:column;grid-auto-columns:clamp(15rem,24vw,23rem);gap:1.25rem;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:var(--m);padding:0 var(--m) .5rem;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch}
+.clinic__track::-webkit-scrollbar{display:none}
+.clinic__track.is-drag{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto}
+.clinic__track.is-drag .clinic__slide{pointer-events:none}
+.clinic__slide{scroll-snap-align:start;aspect-ratio:3/4;border:0;padding:0;border-radius:18px;overflow:hidden;background:var(--sand);cursor:zoom-in;position:relative;
+  opacity:0;transform:translateY(2.5rem);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform 1.1s cubic-bezier(.2,.7,.2,1),box-shadow .4s}
+.clinic.is-in .clinic__slide{opacity:1;transform:none}
+.clinic.is-in .clinic__slide:nth-child(2){transition-delay:.08s}.clinic.is-in .clinic__slide:nth-child(3){transition-delay:.16s}
+.clinic.is-in .clinic__slide:nth-child(4){transition-delay:.24s}.clinic.is-in .clinic__slide:nth-child(5){transition-delay:.32s}
+.clinic__slide img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+.clinic__slide:hover{box-shadow:0 24px 50px -28px rgba(63,42,31,.55)}
+.clinic__slide:hover img{transform:scale(1.05)}
+.clinic__slide:focus-visible{outline:3px solid var(--toast);outline-offset:3px}
+.clinic__bar{display:flex;align-items:center;gap:1.5rem;margin-top:1.75rem}
+.clinic__count{font-size:.85rem;letter-spacing:.14em;color:var(--ink-soft);min-width:4.5rem}
+.clinic__count b{color:var(--toast);font-weight:600}
+.clinic__progress{flex:1;height:2px;background:rgba(63,42,31,.14);border-radius:2px;overflow:hidden}
+.clinic__progress i{display:block;height:100%;background:var(--orange);transform-origin:left;transform:scaleX(.1);transition:transform .25s}
+.clinic__nav{display:flex;gap:.6rem}
+.clinic__btn{width:3.25rem;height:3.25rem;border-radius:50%;display:grid;place-items:center;cursor:pointer;background:transparent;color:var(--toast);border:1.5px solid rgba(143,100,24,.45);transition:background .25s,color .25s,border-color .25s,opacity .25s}
+.clinic__btn:hover{background:var(--orange);border-color:var(--orange);color:#fff}
+.clinic__btn svg{width:1.1rem;height:1.1rem}
+.clinic__prev svg{transform:rotate(180deg)}
+.clinic__btn[disabled]{opacity:.3;pointer-events:none}
+@media (max-width:767px){
+  .dra__team{margin-top:4rem}
+  .dra__team-body .awards{grid-template-columns:1fr}
+  .clinic{margin-top:2.25rem}
+  .clinic__track{grid-auto-columns:72vw;gap:.75rem}
+  .clinic__bar{gap:1rem}
+  .clinic__btn{width:2.75rem;height:2.75rem}
+}
+@media (prefers-reduced-motion:reduce){.clinic__slide{opacity:1;transform:none;transition:none}}

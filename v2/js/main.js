@@ -556,7 +556,7 @@
   giant.innerHTML = giant.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' ');
   const gWords = [...giant.children];
   // marcação de caneta sob "toda a segurança" (desenha antes da troca de passo)
-  const tail = gWords.slice(-3);
+  const tail = gWords.slice(innerWidth < 768 ? -2 : -3);
   const mark = document.createElement('span'); mark.className = 'fear__mark';
   tail[0].before(mark); tail.forEach((w, i) => { mark.append(w); if (i < tail.length - 1) mark.append(' '); });
   mark.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 300 28" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 15 C 70 7, 170 5, 296 11"/><path pathLength="1" d="M26 22 C 110 16, 200 15, 280 19"/></svg>');
@@ -578,7 +578,7 @@
     // a palavra preenche antes de chegar à altura de leitura (72% da tela)
     const line = innerHeight * (pinned ? .72 : .8);
     for (const w of gWords) { const on = w.getBoundingClientRect().top < line; if (w._on !== on) { w._on = on; w.classList.toggle('on', on); } }
-    if (!pinned) drawMark(!!tail[2]._on);  // celular: desenha quando a última palavra acende (transição CSS)
+    if (!pinned) drawMark(!!tail[tail.length - 1]._on);  // celular: desenha quando a última palavra acende (transição CSS)
   }
   if (reduce) { gWords.forEach(w => w.classList.add('on')); drawMark(true); }
   // vídeo ilustrativo: carrega perto da tela, toca só quando visível
@@ -659,12 +659,7 @@
 /* mosaico da clínica: clique abre a galeria em tela cheia com setas, contador e arraste */
 (() => {
   const lb = document.querySelector('.lightbox'); if (!lb) return;
-  const SHOTS = [
-    ['estrutura-consultorio-2-full', 'Sala de atendimento'],
-    ['estrutura-mesa-tv-full', 'Consultório'],
-    ['estrutura-mesa-logo-full', 'Consultório'],
-    ['estrutura-recepcao', 'Mesa de atendimento']
-  ];
+  const SHOTS = Array.from({ length: 10 }, (_, i) => [`clinica/clinica-${String(i + 1).padStart(2, '0')}`, '']);
   const img = lb.querySelector('img'), cap = lb.querySelector('.lightbox__cap'), count = lb.querySelector('.lightbox__count');
   let at = 0;
   const show = i => {
@@ -672,7 +667,7 @@
     lb.classList.remove('is-in'); const n = new Image();
     n.src = `../assets/img/${f}.webp`; n.onerror = () => { n.onerror = null; n.src = `../assets/img/${f}.jpg`; };
     (n.decode ? n.decode() : Promise.resolve()).catch(() => {}).then(() => { img.src = n.src; img.alt = t; requestAnimationFrame(() => lb.classList.add('is-in')); });
-    cap.textContent = t; count.textContent = `${at + 1} / ${SHOTS.length}`;
+    cap.textContent = ''; count.textContent = `${at + 1} / ${SHOTS.length}`;
     SHOTS.forEach(([g]) => { new Image().src = `../assets/img/${g}.webp`; });
   };
   const open = i => { show(i); lb.showModal(); document.documentElement.classList.add('is-locked'); if (window.__lenis) window.__lenis.stop(); };
@@ -687,4 +682,34 @@
   let x0 = null;
   lb.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
   lb.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 40) show(at + (dx < 0 ? 1 : -1)); x0 = null; });
+})();
+
+/* carrossel da clínica: arraste com mouse ou dedo, setas, barra de progresso e contador */
+(() => {
+  const root = document.querySelector('.clinic'); if (!root) return;
+  const track = root.querySelector('.clinic__track'), slides = [...track.children];
+  const bar = root.querySelector('.clinic__progress i'), num = root.querySelector('.clinic__count b');
+  const prev = root.querySelector('.clinic__prev'), next = root.querySelector('.clinic__next');
+  const step = () => slides[0].getBoundingClientRect().width + parseFloat(getComputedStyle(track).columnGap || 0);
+  const sync = () => {
+    const max = track.scrollWidth - track.clientWidth, p = max > 0 ? track.scrollLeft / max : 0;
+    bar.style.transform = `scaleX(${Math.max(.1, p)})`;
+    const i = Math.min(slides.length, Math.round(track.scrollLeft / step()) + 1);
+    num.textContent = String(i).padStart(2, '0');
+    prev.disabled = track.scrollLeft < 4; next.disabled = track.scrollLeft > max - 4;
+  };
+  prev.addEventListener('click', () => track.scrollBy({ left: -step() * 2, behavior: 'smooth' }));
+  next.addEventListener('click', () => track.scrollBy({ left: step() * 2, behavior: 'smooth' }));
+  track.addEventListener('scroll', sync, { passive: true }); addEventListener('resize', sync); sync();
+  // trackpad na horizontal: não deixa a rolagem suave da página engolir o gesto
+  track.addEventListener('wheel', e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) e.stopPropagation(); }, { passive: true });
+  // arrastar com o mouse (no toque o navegador já faz)
+  let down = false, x0 = 0, s0 = 0, moved = false;
+  track.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; down = true; moved = false; x0 = e.clientX; s0 = track.scrollLeft; });
+  addEventListener('pointermove', e => { if (!down) return; const dx = e.clientX - x0; if (!moved && Math.abs(dx) > 4) { moved = true; track.classList.add('is-drag'); } if (moved) track.scrollLeft = s0 - dx; });
+  addEventListener('pointerup', () => { if (!down) return; down = false; track.classList.remove('is-drag'); });
+  track.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+  // entrada suave das fotos
+  const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { root.classList.add('is-in'); io.disconnect(); } }), { threshold: .2 });
+  io.observe(root);
 })();
