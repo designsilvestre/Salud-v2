@@ -556,7 +556,7 @@
   giant.innerHTML = giant.textContent.trim().split(/\s+/).map(w => `<span class="w">${w}</span>`).join(' ');
   const gWords = [...giant.children];
   // marcação de caneta sob "toda a segurança" (desenha antes da troca de passo)
-  const tail = gWords.slice(innerWidth < 768 ? -2 : -3);
+  const tail = gWords.slice(-2);
   const mark = document.createElement('span'); mark.className = 'fear__mark';
   tail[0].before(mark); tail.forEach((w, i) => { mark.append(w); if (i < tail.length - 1) mark.append(' '); });
   mark.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 300 28" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 15 C 70 7, 170 5, 296 11"/><path pathLength="1" d="M26 22 C 110 16, 200 15, 280 19"/></svg>');
@@ -712,4 +712,18 @@
   // entrada suave das fotos
   const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { root.classList.add('is-in'); io.disconnect(); } }), { threshold: .2 });
   io.observe(root);
+})();
+
+/* nome gigante do rodapé: ajusta o tamanho para caber inteiro na largura da tela (sem cortar "Odontologia") */
+(() => {
+  const g = document.querySelector('.foot__giant'); if (!g) return;
+  const fit = () => {
+    g.style.fontSize = '';
+    const cs = getComputedStyle(g), base = parseFloat(cs.fontSize);
+    const avail = g.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingLeft);
+    const w = [...g.children].reduce((s, c) => s + c.getBoundingClientRect().width, 0) * 1.06;
+    if (w > avail) g.style.fontSize = (base * avail / w).toFixed(1) + 'px';
+  };
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(fit);
+  addEventListener('resize', fit);
 })();
