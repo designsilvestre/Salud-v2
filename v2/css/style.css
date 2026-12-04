@@ -927,3 +927,11 @@ details[open]::details-content{block-size:auto}
   .clinic__btn{width:2.75rem;height:2.75rem}
 }
 @media (prefers-reduced-motion:reduce){.clinic__slide{opacity:1;transform:none;transition:none}}
+
+/* sem medo em telas médias (notebook pequeno, janela reduzida): tipografia acompanha a largura da coluna */
+@media (min-width:768px){
+  .fear__lead{font-size:min(3.6rem,3.3vw)}
+  .fear__giant{font-size:min(4.4rem,4vw)}
+  .fear__quotes p{font-size:min(1.6rem,1.9vw)}
+}
+@media (min-width:768px) and (max-width:1199px){.fear__people .link{font-size:.9rem;text-align:left}}
