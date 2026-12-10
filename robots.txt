@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /couch/
+Disallow: /api/
+Disallow: /cache/
+Sitemap: https://saludodontologiafriburgo.com/sitemap.xml
