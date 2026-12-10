@@ -98,6 +98,13 @@
   <cms:editable name='t_geral_curto' label='06. Clínica Geral: frase do card' type='text' group='g_trat'>Para prevenção, limpeza e restaurações.</cms:editable>
   <cms:editable name='t_geral_texto' label='06. Clínica Geral: texto do painel' type='textarea' height='90' group='g_trat' desc='Vazio mantém o texto atual do site' />
   <cms:editable name='t_geral_foto' label='06. Clínica Geral: foto do card' type='image' group='g_trat' width='1600' height='1600' enforce_max='1' quality='85' desc='Vazio mantém a foto atual' />
+  <cms:repeatable name='depoimentos' label='Depoimentos (vídeos)' group='g_dep' order='20' stacked_layout='1' desc='Vídeo em .mp4 de até 50 MB (exporte do celular em MP4, ex.: CapCut). Capa vertical 3:4. Arraste para mudar a ordem.'>
+    <cms:editable name='dep_nome' label='Nome' type='text' />
+    <cms:editable name='dep_trat' label='Tratamento' type='text' />
+    <cms:editable name='dep_capa' label='Foto de capa (vertical)' type='image' width='900' height='1200' enforce_max='1' quality='85' show_preview='1' preview_height='120' />
+    <cms:editable name='dep_video' label='Vídeo (.mp4, até 50 MB)' type='file' />
+  </cms:repeatable>
+  <cms:editable name='video_sedacao' label='Vídeo do depoimento sobre sedação (.mp4)' type='file' group='g_medo' order='10' />
 </cms:template>
 <cms:set maps_url="https://www.google.com/maps/dir/?api=1&destination=<cms:show endereco />, <cms:show bairro />" scope='global' /><!doctype html>
 <html lang="pt-BR">
@@ -197,7 +204,7 @@
             <img src="assets/img/faces/09-delizete.jpg" alt="" loading="lazy" width="240" height="320">
             <span class="fear__bubble"><strong>5,0</strong><small><cms:attr aval_qtd /> avaliações</small></span>
           </span>
-          <button class="link" data-video="assets/video/depoimentos/sedacao.mp4">Assistir o depoimento sobre sedação</button>
+          <button class="link" data-video="<cms:if video_sedacao><cms:show video_sedacao /><cms:else />assets/video/depoimentos/sedacao.mp4</cms:if>">Assistir o depoimento sobre sedação</button>
         </div>
       </div>
     </div>
@@ -241,6 +248,7 @@
         <p class="voices__count"><span class="voices__i">1</span> / <span class="voices__n">7</span></p>
       </div>
     </div>
+    <ul class="voices__data" hidden><cms:show_repeatable 'depoimentos'><cms:if dep_video><li data-nome="<cms:attr dep_nome />" data-trat="<cms:attr dep_trat />" data-capa="<cms:show dep_capa />" data-video="<cms:show dep_video />"></li></cms:if></cms:show_repeatable></ul>
     <div class="voices__foot">
       <p>Responsável técnica: <cms:attr cro />. Depoimentos publicados com autorização dos pacientes.</p>
       <a class="btn btn--sm" href="#" data-wa="depoimentos">Começar agora</a>

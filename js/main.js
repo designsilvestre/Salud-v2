@@ -430,7 +430,11 @@
     if (!springsActive) { springsActive = true; lastT = performance.now(); requestAnimationFrame(voicesFrame); }
   }
   // ===== Portal vira carrossel de depoimentos (ref. Rebelliously "Voices") =====
-  const VOICES = [
+  // depoimentos: lidos do painel (CouchCMS, <ul class="voices__data">); se vazio, vale a lista padrão
+  // formato: [nome, tratamento, url do vídeo, capa jpg, capa webp (opcional)]
+  const D = n => [`assets/img/${n}.jpg`, `assets/img/${n}.webp`];
+  let VOICES = [...document.querySelectorAll('.voices__data li')].map(li => [li.dataset.nome, li.dataset.trat, li.dataset.video, li.dataset.capa || D('faces/01-jose-paulo-lg')[0], '']);
+  if (!VOICES.length) VOICES = [
     ['José Paulo', 'Prótese protocolo', 'depo-jose-paulo', 'faces/01-jose-paulo-lg'],
     ['Araci', 'Facetas', 'depo-araci', 'portal/p-araci'],
     ['Eliana', 'Facetas', 'depo-eliana', 'portal/p-eliana'],
@@ -438,27 +442,37 @@
     ['Luana', 'Atendimento infantil', 'depo-luana', 'portal/p-luana'],
     ['Simone', 'Prótese', 'depo-simone', 'portal/p-simone'],
     ['Livia Ruiz', 'Canal e especialidades', 'depo-canal', 'portal/p-canal']
-  ];
+  ].map(([n, t, v, im]) => [n, t, `assets/video/depoimentos/${v}.mp4`, ...D(im)]);
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const picHTML = (jpg, webp) => (webp ? `<source srcset="${webp}" type="image/webp">` : '') + `<img src="${jpg}" alt="" width="600" height="800">`;
   const vPlay = voices.querySelector('.voices__play'); let vPic = vPlay.querySelector('picture');
   const vCap = voices.querySelector('.voices__caption'), vI = voices.querySelector('.voices__i');
   voices.querySelector('.voices__n').textContent = VOICES.length;
+  // primeiro depoimento da lista do painel no portal, sem animação
+  {
+    const [n, t, v, jpg, webp] = VOICES[0];
+    vPlay.dataset.video = v;
+    if (!vPic.querySelector('img').src.endsWith(jpg)) vPic.innerHTML = picHTML(jpg, webp);
+    vCap.innerHTML = `<strong>${esc(n)}</strong> · <span>${esc(t)}</span>`;
+    vPlay.querySelector('.voices__sr').textContent = `Assistir depoimento de ${n}`;
+  }
   let vIdx = 0, vBusy = false;
-  VOICES.slice(1).forEach(v => { const im = new Image(); im.src = `assets/img/${v[3]}.jpg`; }); // pré-carrega
+  VOICES.slice(1).forEach(v => { const im = new Image(); im.src = v[3]; }); // pré-carrega
   function showVoice(i) {
     if (vBusy) return; vBusy = true;
     vIdx = (i + VOICES.length) % VOICES.length;
-    const [name, what, vid, img] = VOICES[vIdx];
+    const [name, what, vid, jpg, webp] = VOICES[vIdx];
     // crossfade: a foto nova entra por cima da atual já decodificada, sem nunca mostrar o que está atrás do portal
     const pic = document.createElement('picture'); pic.className = 'voices__next';
-    pic.innerHTML = `<source srcset="assets/img/${img}.webp" type="image/webp"><img src="assets/img/${img}.jpg" alt="" width="600" height="800">`;
+    pic.innerHTML = picHTML(jpg, webp);
     const im = pic.querySelector('img');
     voices.classList.add('is-swap');
     (im.decode ? im.decode() : Promise.resolve()).catch(() => {}).then(() => {
       vPlay.insertBefore(pic, vPic.nextSibling);
       requestAnimationFrame(() => requestAnimationFrame(() => pic.classList.add('is-in')));
-      vPlay.dataset.video = `assets/video/depoimentos/${vid}.mp4`;
+      vPlay.dataset.video = vid;
       vPlay.querySelector('.voices__sr').textContent = `Assistir depoimento de ${name}`;
-      setTimeout(() => { vCap.innerHTML = `<strong>${name}</strong> · <span>${what}</span>`; vI.textContent = vIdx + 1; voices.classList.remove('is-swap'); }, reduce ? 0 : 220);
+      setTimeout(() => { vCap.innerHTML = `<strong>${esc(name)}</strong> · <span>${esc(what)}</span>`; vI.textContent = vIdx + 1; voices.classList.remove('is-swap'); }, reduce ? 0 : 220);
       setTimeout(() => { vPic.remove(); pic.classList.remove('voices__next', 'is-in'); vPic = pic; vBusy = false; }, reduce ? 0 : 520);
     });
   }
